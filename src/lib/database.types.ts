@@ -75,6 +75,122 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"plan_hidden_from": {
+                  Row: {
+                    "plan_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "plan_id": string,"user_id": string
+                  }
+                  Update: {
+                    "plan_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plan_hidden_from_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_hidden_from_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"plan_rsvps": {
+                  Row: {
+                    "plan_id": string,"status": Database["public"]['Enums']["rsvp_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "plan_id": string,"status": Database["public"]['Enums']["rsvp_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "plan_id"?: string,"status"?: Database["public"]['Enums']["rsvp_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plan_rsvps_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_rsvps_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"plan_tags": {
+                  Row: {
+                    "created_at": string,"plan_id": string,"status": Database["public"]['Enums']["tag_status"],"tagged_by": string,"tagged_user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"plan_id": string,"status"?: Database["public"]['Enums']["tag_status"],"tagged_by": string,"tagged_user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"plan_id"?: string,"status"?: Database["public"]['Enums']["tag_status"],"tagged_by"?: string,"tagged_user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plan_tags_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_tags_tagged_by_fkey"
+      columns: ["tagged_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_tags_tagged_user_id_fkey"
+      columns: ["tagged_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"plans": {
+                  Row: {
+                    "created_at": string,"creator_id": string,"event_id": string | null,"id": string,"starts_at": string,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"creator_id"?: string,"event_id"?: string | null,"id"?: string,"starts_at": string,"venue_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"creator_id"?: string,"event_id"?: string | null,"id"?: string,"starts_at"?: string,"venue_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plans_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plans_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plans_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profile_private": {
                   Row: {
                     "date_of_birth": string,"user_id": string
@@ -144,6 +260,12 @@ isOneToOne: false
 "block_user":
 { Args: { "p_target": string }; Returns: undefined
                            },
+"can_see_plan":
+{ Args: { "p_plan_id": string }; Returns: boolean
+                           },
+"can_see_tag":
+{ Args: { "p_plan_id": string,"p_user": string }; Returns: boolean
+                           },
 "cancel_request":
 { Args: { "p_addressee": string }; Returns: undefined
                            },
@@ -172,6 +294,14 @@ isOneToOne: false
 "lock_friendship_pair":
 { Args: { "a": string,"b": string }; Returns: undefined
                            },
+"plan_rsvp_counts":
+{ Args: { "p_plan_id": string }; Returns: {
+              "going_count": number,"maybe_count": number,"out_count": number
+            }[]
+                           },
+"save_plan":
+{ Args: { "p_event_id": string,"p_hidden": (string)[],"p_id": string,"p_starts_at": string,"p_tagged": (string)[],"p_venue_id": string }; Returns: string
+                           },
 "send_friend_request":
 { Args: { "p_addressee": string }; Returns: undefined
                            },
@@ -183,7 +313,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "friendship_status": "pending"|"accepted"|"blocked","stats_visibility": "friends"|"hidden"
+            "friendship_status": "pending"|"accepted"|"blocked","rsvp_status": "going"|"maybe"|"out","stats_visibility": "friends"|"hidden","tag_status": "pending"|"accepted"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -303,7 +433,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "friendship_status": ["pending", "accepted", "blocked"],"stats_visibility": ["friends", "hidden"]
+            "friendship_status": ["pending", "accepted", "blocked"],"rsvp_status": ["going", "maybe", "out"],"stats_visibility": ["friends", "hidden"],"tag_status": ["pending", "accepted"]
           }
         }
 } as const

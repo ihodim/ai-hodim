@@ -8,6 +8,9 @@ import { Friends } from './pages/Friends';
 import { EventForm } from './pages/EventForm';
 import { Home } from './pages/Home';
 import { Onboarding } from './pages/Onboarding';
+import { Plan } from './pages/Plan';
+import { PlanForm } from './pages/PlanForm';
+import { Plans } from './pages/Plans';
 import { Profile } from './pages/Profile';
 import { Settings } from './pages/Settings';
 import { SignIn } from './pages/SignIn';
@@ -33,6 +36,10 @@ function Gate() {
       <Route path="/settings" element={<Settings />} />
       <Route path="/venues" element={<Venues />} />
       <Route path="/venues/:id" element={<Venue />} />
+      <Route path="/plans" element={<Plans />} />
+      <Route path="/plans/new" element={<PlanForm />} />
+      <Route path="/plans/:id" element={<Plan />} />
+      <Route path="/plans/:id/edit" element={<PlanForm />} />
       {/* Admin screens exist only for admins; for anyone else these URLs fall through to home. */}
       {profile.isAdmin && (
         <>
