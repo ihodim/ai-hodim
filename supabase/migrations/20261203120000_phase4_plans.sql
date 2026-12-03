@@ -179,6 +179,28 @@ create trigger plan_hidden_from_cleanup
   after insert on public.plan_hidden_from
   for each row execute function public.plan_hidden_from_cleanup();
 
+-- Only friends can be tagged, so a tag ends with the friendship (unfriend deletes the row, a block replaces it).
+-- Otherwise a tagger would keep a tag row whose profile vanishes only after a block, which tells them about it (Q12).
+create function public.friendships_end_tags()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.status = 'accepted' and (tg_op = 'DELETE' or new.status <> 'accepted') then
+    delete from public.plan_tags t
+    where (t.tagged_by = old.requester_id and t.tagged_user_id = old.addressee_id)
+       or (t.tagged_by = old.addressee_id and t.tagged_user_id = old.requester_id);
+  end if;
+  return null;
+end;
+$$;
+
+create trigger friendships_end_tags
+  after update or delete on public.friendships
+  for each row execute function public.friendships_end_tags();
+
 -- Row Level Security and grants ----------------------------------------------------------------------------------
 alter table public.plans enable row level security;
 alter table public.plan_rsvps enable row level security;
@@ -333,7 +355,10 @@ grant execute on function
 to authenticated, service_role;
 -- Trigger functions are never called directly.
 revoke execute on function
-  public.plans_check_event_venue(), public.plan_rsvps_touch(), public.plan_hidden_from_cleanup()
+  public.plans_check_event_venue(),
+  public.plan_rsvps_touch(),
+  public.plan_hidden_from_cleanup(),
+  public.friendships_end_tags()
 from public, anon, authenticated;
 
 -- Realtime: the live "who's coming" list. Realtime applies RLS to each subscriber for inserts and updates. Deletes

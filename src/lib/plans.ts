@@ -138,10 +138,15 @@ export async function answerTag(client: Client, planId: string, userId: string, 
 /** Calls onChange whenever an RSVP or tag of this plan changes. Returns the unsubscribe function. */
 export function subscribePlan(client: Client, planId: string, onChange: () => void): () => void {
   const filter = `plan_id=eq.${planId}`;
+  // Realtime can't filter deletes, so they arrive for every plan; old holds the primary key, which has plan_id.
+  const onEvent = (p: { new: object; old: object }) => {
+    const row = ('plan_id' in p.new ? p.new : p.old) as { plan_id?: string };
+    if (row.plan_id === planId) onChange();
+  };
   const channel = client
     .channel(`plan:${planId}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_rsvps', filter }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_tags', filter }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_rsvps', filter }, onEvent)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_tags', filter }, onEvent)
     .subscribe();
   return () => void client.removeChannel(channel);
 }
