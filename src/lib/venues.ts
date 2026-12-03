@@ -6,8 +6,9 @@ import { fromSofiaInput, toSofiaInput } from './sofia-time';
 
 type Client = SupabaseClient<Database>;
 type Tables = Database['public']['Tables'];
-export type Venue = Tables['venues']['Row'];
-export type VenueEvent = Tables['events']['Row'];
+// created_by is an admin's user id; members have no use for it, so it is never requested.
+export type Venue = Omit<Tables['venues']['Row'], 'created_by' | 'created_at'>;
+export type VenueEvent = Omit<Tables['events']['Row'], 'created_by' | 'created_at'>;
 export type VenueInput = Omit<Tables['venues']['Insert'], 'id' | 'created_by' | 'created_at'>;
 export type EventInput = Omit<Tables['events']['Insert'], 'id' | 'created_by' | 'created_at'>;
 
@@ -87,6 +88,10 @@ function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: numb
 
 // ---- data access --------------------------------------------------------------------------------------------------
 
+const EVENT_COLUMNS = 'id, venue_id, performer, starts_at, promo';
+const VENUE_COLUMNS =
+  'id, name, address, lat, lng, phone, checkin_radius_m, checkin_window_start, checkin_window_end';
+
 export async function listVenues(client: Client): Promise<Pick<Venue, 'id' | 'name' | 'address'>[]> {
   const { data, error } = await client.from('venues').select('id, name, address').order('name');
   if (error) throw error;
@@ -102,7 +107,7 @@ export async function getVenue(
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return null;
   const { data, error } = await client
     .from('venues')
-    .select('*, events(*)')
+    .select(`${VENUE_COLUMNS}, events(${EVENT_COLUMNS})`)
     .eq('id', id)
     .gte('events.starts_at', upcomingSince())
     .order('starts_at', { referencedTable: 'events' })
@@ -112,7 +117,7 @@ export async function getVenue(
 }
 
 export async function getEvent(client: Client, id: string): Promise<VenueEvent | null> {
-  const { data, error } = await client.from('events').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await client.from('events').select(EVENT_COLUMNS).eq('id', id).maybeSingle();
   if (error) throw error;
   return data;
 }
