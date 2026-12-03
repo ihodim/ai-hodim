@@ -67,3 +67,15 @@ const display = new Intl.DateTimeFormat('bg-BG', {
 export function formatEventDate(iso: string): string {
   return display.format(Date.parse(iso));
 }
+
+const displayTime = new Intl.DateTimeFormat('bg-BG', {
+  timeZone: TZ,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** "сб, 5 декември, 22:00" */
+export function formatPlanTime(iso: string): string {
+  return `${formatEventDate(iso)}, ${displayTime.format(Date.parse(iso))}`;
+}

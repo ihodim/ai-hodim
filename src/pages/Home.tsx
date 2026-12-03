@@ -26,6 +26,9 @@ export function Home() {
           </p>
         )}
         <nav className="row">
+          <Link className="button" to="/plans">
+            {bg.home.plans}
+          </Link>
           <Link className="button" to="/friends">
             {bg.home.friends}
             {incoming > 0 && (

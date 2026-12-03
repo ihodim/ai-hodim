@@ -705,3 +705,37 @@ textarea.input {
 .input[type='time'] {
   color-scheme: dark;
 }
+
+/* ---------- Plans ---------- */
+
+.picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.picker-row input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--lamp);
+}
+
+details.field > summary {
+  min-height: 3rem;
+  align-content: center;
+  cursor: pointer;
+}
+
+/* Three equal one-tap answers. */
+.rsvp > .button {
+  flex: 1 1 0;
+}
