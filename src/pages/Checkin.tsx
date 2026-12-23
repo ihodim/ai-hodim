@@ -193,6 +193,7 @@ function Camera({ onShot }: { onShot: (photo: Blob) => void }) {
         });
         // Left while the permission prompt was open.
         if (!active || !videoRef.current) return stop();
+        stream.getVideoTracks()[0]?.addEventListener('ended', revive);
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
       } catch (err) {
@@ -200,18 +201,17 @@ function Camera({ onShot }: { onShot: (photo: Blob) => void }) {
         if (active) setError(cameraError(err));
       }
     }
-    void start();
-
-    // Phones end the camera when the app goes to the background.
-    const onVisible = () => {
+    // Phones end the camera when the app goes to the background or another app takes it.
+    const revive = () => {
       if (document.visibilityState !== 'visible') return;
       if (stream?.getVideoTracks()[0]?.readyState === 'ended') restart();
     };
-    document.addEventListener('visibilitychange', onVisible);
+    void start();
+    document.addEventListener('visibilitychange', revive);
     return () => {
       active = false;
       stop();
-      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('visibilitychange', revive);
     };
   }, [attempt]);
 

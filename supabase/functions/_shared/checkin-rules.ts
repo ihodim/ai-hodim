@@ -12,8 +12,6 @@ export const CHECKIN_ERROR_CODES = [
   'rate_limited',
 ] as const;
 
-export type CheckinErrorCode = (typeof CHECKIN_ERROR_CODES)[number];
-
 export interface LatLng {
   lat: number;
   lng: number;

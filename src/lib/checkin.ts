@@ -68,7 +68,7 @@ export async function sendCheckin(
 export async function listCheckins(client: Client, userId: string, limit: number) {
   const { data, error } = await client
     .from('checkins')
-    .select('id, created_at, night_date, photo_path, venue:venues(name)')
+    .select('id, created_at, photo_path, venue:venues(name)')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
     .limit(limit);
