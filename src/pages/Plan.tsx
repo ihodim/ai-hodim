@@ -17,6 +17,8 @@ import {
 import { formatPlanTime } from '../lib/sofia-time';
 import { getClient } from '../lib/supabase';
 
+const CHECKIN_LINK_MS = 8 * 3600_000;
+
 /** The plan, kept live: any RSVP or tag change on it reloads it (Realtime, no refresh). undefined while loading. */
 function useLivePlan(id: string) {
   const [state, setState] = useState<{ id: string; plan: PlanDetail | null; failed: boolean } | null>(null);
@@ -63,6 +65,8 @@ function PlanBody({ plan, reload }: { plan: PlanDetail; reload: () => Promise<vo
   const myId = session?.user.id ?? '';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  // On the night, the plan is where people look first, so it leads straight to the check-in.
+  const [tonight] = useState(() => Math.abs(Date.now() - Date.parse(plan.starts_at)) < CHECKIN_LINK_MS);
   const isCreator = plan.creator_id === myId;
   const myRsvp = plan.rsvps.find((r) => r.user_id === myId)?.status;
   const myTag = plan.tags.find((t) => t.tagged_user_id === myId);
@@ -99,6 +103,11 @@ function PlanBody({ plan, reload }: { plan: PlanDetail; reload: () => Promise<vo
         <p className="venue-address">
           {isCreator ? bg.plans.yours : `${bg.plans.by} @${plan.creator?.username}`}
         </p>
+        {tonight && (
+          <Link className="button" to={`/venues/${plan.venue_id}/checkin`}>
+            {bg.checkin.action}
+          </Link>
+        )}
       </section>
 
       {myTag?.status === 'pending' && (

@@ -27,9 +27,15 @@ export function Venue() {
         <>
           <section className="panel">
             <p className="venue-address">{venue.address}</p>
+            <p className="venue-address">
+              {bg.checkin.hours(venue.checkin_window_start.slice(0, 5), venue.checkin_window_end.slice(0, 5))}
+            </p>
             <div className="row">
+              <Link className="button" to={`/venues/${venue.id}/checkin`}>
+                {bg.checkin.action}
+              </Link>
               {tel && (
-                <a className="button" href={tel}>
+                <a className="button button-ghost" href={tel}>
                   {bg.venues.call}
                 </a>
               )}

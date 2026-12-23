@@ -1,8 +1,8 @@
-import { FunctionsHttpError } from '@supabase/supabase-js';
 import { useState, type FormEvent } from 'react';
 import { bg } from '../i18n/bg';
 import { todayUtc } from '../lib/age';
 import { useAuth } from '../lib/auth-context';
+import { functionErrorCode } from '../lib/function-error';
 import { supabase } from '../lib/supabase';
 import { isValidUsername } from '../lib/username';
 
@@ -37,16 +37,7 @@ export function Onboarding() {
       return;
     }
 
-    let code = 'generic';
-    if (err instanceof FunctionsHttpError) {
-      try {
-        const body: unknown = await err.context.json();
-        if (body && typeof body === 'object' && 'code' in body && typeof body.code === 'string')
-          code = body.code;
-      } catch {
-        // keep generic
-      }
-    }
+    const code = await functionErrorCode(err);
     setBusy(false);
 
     if (code === 'under_18') {
