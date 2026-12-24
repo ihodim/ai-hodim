@@ -23,7 +23,53 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "events": {
+            "checkin_rate": {
+                  Row: {
+                    "hits": number,"user_id": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "hits"?: number,"user_id": string,"window_start"?: string
+                  }
+                  Update: {
+                    "hits"?: number,"user_id"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checkin_rate_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"checkins": {
+                  Row: {
+                    "accuracy_m": number,"created_at": string,"distance_m": number,"id": string,"night_date": string,"photo_path": string,"user_id": string,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accuracy_m": number,"created_at"?: string,"distance_m": number,"id"?: string,"night_date": string,"photo_path": string,"user_id": string,"venue_id": string
+                  }
+                  Update: {
+                    "accuracy_m"?: number,"created_at"?: string,"distance_m"?: number,"id"?: string,"night_date"?: string,"photo_path"?: string,"user_id"?: string,"venue_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checkins_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "checkins_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"performer": string,"promo": string | null,"starts_at": string,"venue_id": string
                   }
@@ -268,6 +314,12 @@ isOneToOne: false
                            },
 "cancel_request":
 { Args: { "p_addressee": string }; Returns: undefined
+                           },
+"checkin_night":
+{ Args: { "p_ts": string,"p_venue_id": string }; Returns: string
+                           },
+"checkin_rate_ok":
+{ Args: { "p_user_id": string }; Returns: boolean
                            },
 "create_signup_rows":
 { Args: { "p_dob": string,"p_user_id": string,"p_username": string }; Returns: undefined

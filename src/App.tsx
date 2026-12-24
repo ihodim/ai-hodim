@@ -4,6 +4,7 @@ import { AuthProvider } from './components/AuthProvider';
 import { bg } from './i18n/bg';
 import { useAuth } from './lib/auth-context';
 import { supabase } from './lib/supabase';
+import { Checkin } from './pages/Checkin';
 import { Friends } from './pages/Friends';
 import { EventForm } from './pages/EventForm';
 import { Home } from './pages/Home';
@@ -36,6 +37,7 @@ function Gate() {
       <Route path="/settings" element={<Settings />} />
       <Route path="/venues" element={<Venues />} />
       <Route path="/venues/:id" element={<Venue />} />
+      <Route path="/venues/:id/checkin" element={<Checkin />} />
       <Route path="/plans" element={<Plans />} />
       <Route path="/plans/new" element={<PlanForm />} />
       <Route path="/plans/:id" element={<Plan />} />

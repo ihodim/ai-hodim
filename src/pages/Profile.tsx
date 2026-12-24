@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Checkins } from '../components/Checkins';
 import { ConfirmAction, Screen } from '../components/Screen';
 import { bg } from '../i18n/bg';
 import { useAuth } from '../lib/auth-context';
@@ -141,6 +142,10 @@ export function Profile() {
             </p>
           )}
         </section>
+      )}
+
+      {person && (relation === 'self' || relation === 'friends') && (
+        <Checkins userId={person.id} isOwner={relation === 'self'} />
       )}
 
       {person && relation && relation !== 'self' && relation !== 'blocked' && (

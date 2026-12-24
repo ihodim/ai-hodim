@@ -385,10 +385,6 @@ a {
   margin: 0;
 }
 
-.home-who strong {
-  color: var(--lamp);
-}
-
 /* ---------- Onboarding: the door check ---------- */
 
 /* The one bold move on this screen: the doorway is lit from above, a single amber band down the left edge,
@@ -704,6 +700,61 @@ textarea.input {
 
 .input[type='time'] {
   color-scheme: dark;
+}
+
+/* ---------- Check-in ---------- */
+
+.checkin-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  border-radius: 1.25rem;
+  background: #000;
+}
+
+.checkin-ready,
+.checkin-done {
+  margin: 0;
+  color: var(--lamp);
+  font-weight: 600;
+}
+
+.checkin-done {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+}
+
+.viewfinder {
+  position: relative;
+}
+
+/* The one amber thing on screen: big enough to hit in the dark. */
+.shutter {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  width: 5rem;
+  height: 5rem;
+  border: 5px solid var(--night);
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 0 4px var(--lamp);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.shutter:active:not(:disabled) {
+  transform: translateX(-50%) scale(0.94);
+}
+
+.shutter:disabled {
+  opacity: 0.4;
+}
+
+.home-who a {
+  color: var(--lamp);
+  font-weight: 700;
 }
 
 /* ---------- Plans ---------- */

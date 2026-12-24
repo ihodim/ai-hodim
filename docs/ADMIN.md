@@ -32,4 +32,4 @@ update public.profiles set is_admin = false where username = '<username>';
 
 The database enforces this with RLS (`is_admin()` on every insert, update and delete of `venues` and `events`). The hidden buttons are only cosmetic.
 
-To delete a venue or an event, use SQL. Deleting a venue also deletes its events.
+To delete a venue or an event, use SQL. Deleting a venue also deletes its events. The database refuses it while the venue has plans or check-ins.

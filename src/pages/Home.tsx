@@ -22,7 +22,7 @@ export function Home() {
       <div className="home-foot">
         {profile && (
           <p className="home-who">
-            {bg.home.signedInAs} <strong>@{profile.username}</strong>
+            {bg.home.signedInAs} <Link to={`/u/${profile.username}`}>@{profile.username}</Link>
           </p>
         )}
         <nav className="row">
